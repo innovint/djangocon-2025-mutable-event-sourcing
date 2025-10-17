@@ -14,7 +14,7 @@ The project uses [uv](https://docs.astral.sh/uv/) to maintain dependencies and c
 To install dependencies
 
 ```bash
-uv install
+uv sync
 ```
 
 To run the project and tests, you will need to run postgres locally. There is a docker compose file that will start
