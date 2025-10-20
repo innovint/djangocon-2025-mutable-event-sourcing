@@ -39,7 +39,7 @@ bank account.
 
 Our events are implemented as Pydantic classes and all extend the [`AggregateEvent`](src/eventsourcing/domain_events.py) class.
 
-Event of these events should describe the details of our domain. They will be specific to our aggregates. For example,
+Each of these events should describe the details of our domain. They will be specific to our aggregates. For example,
 in with a bank account, we will likely have events like `Opened`, `Deposited`, and `Withdrawn`. Conventionally, our events
 should all be named in the past tense, as these are things that have already happened. Each will have a unique `event_type`
 value that allows for easy identification and filtering by type.
@@ -148,10 +148,10 @@ def deposit_money(account_id: str, amount: Decimal):
 ```
 
 Once we are in this context manager, any calls to `apply` on an aggregate will do a couple of things. First, it will
-append the new event to an in-memory log of events held in our singleton AggregateRepository. Second, it will save the
+append the new event to an in-memory log of events held in our singleton `AggregateRepository`. Second, it will save the
 aggregate to an in-memory store of updated aggregates.
 
-Whenever we exit the context manager, the AggregateRepository will insert the new events into each aggregate's event
+Whenever we exit the context manager, the `AggregateRepository` will insert the new events into each aggregate's event
 store. It will also persist each of the updated aggregates to the database.
 
 ### Temporal Queries
@@ -161,7 +161,7 @@ accomplished by replaying the events in the event store only up to a particular 
 for example, we can calculate the balance of the account at any point in time.
 
 Here we use the `load` function on our aggregates instead of the `apply` function. The only real difference is that
-`load` does not interact with the AggregateRepository, and so we end up with a read-only view of the aggregate.
+`load` does not interact with the `AggregateRepository`, and so we end up with a read-only view of the aggregate.
 
 ```python
 from datetime import datetime
@@ -231,7 +231,7 @@ same volumes in each step.
 
 In the first example, the composition of the bottled lots is 100% Sonoma Valley, which is a desirable designation. However,
 if we flip the order of the blending and the bottling steps, we end up bottling a lot that is only 80% Sonoma Valley.
-At best, I could label this has "North Coast," which is still good, but that bottle of wine will probably sell for 1/3 or
+At best, I could label this as "North Coast," which is still good, but that bottle of wine will probably sell for 1/3 or
 1/4 the price of the bottle labeled "Sonoma Valley." More importantly, if I bottled the wine before blending, but I was only
 able to record it after, I still need the system of record to match reality for auditing purposes. I need a way to record
 data somewhere other than the end of the append-only log.
@@ -482,8 +482,8 @@ The notification -> subscriber relationships are defined explicitly as in the Dj
 This pubsub pattern is helpful for triggering secondary effects. For, example, we could create a `Subscriber` that
 listens for the `VolumeBlended` event from our `WineLot` and builds a custom read model, using the same logic as defined
 in the `calculate_composition` use case, to build a new `LotComposition` read model that is stored into the database as
-a point in time Django model. Going one step further, we could use this subscriber to instead tigger a `task`, using
-something like Celery or Django's upcoming implementations, to allow for this slower because to occur asynchronously.
+a point in time Django model. Going one step further, we could use this subscriber to instead trigger a `task`, using
+something like Celery or Django's upcoming implementations, to allow for this to occur asynchronously.
 
 ## Future Concepts
 
